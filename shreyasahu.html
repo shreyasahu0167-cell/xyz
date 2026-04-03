@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shreya Sahu | Digital Architect & Designer</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* --- 1. GLOBAL STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+        body { background-color: #050505; color: #ffffff; overflow: hidden; height: 100vh; cursor: none; }
+
+        /* --- 2. CUSTOM GOLD CURSOR & TOUCH TRAIL --- */
+        .gold-dot-cursor {
+            position: fixed; top: 0; left: 0; width: 12px; height: 12px; background-color: #E5C594; border-radius: 50%; pointer-events: none; 
+            z-index: 9999; transform: translate(-50%, -50%); box-shadow: 0 0 20px 5px rgba(229, 197, 148, 0.8);
+            mix-blend-mode: difference; transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        #touch-trail { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; pointer-events: none; z-index: 9998; opacity: 0.6; }
+
+        /* --- 3. PAGE 1: LOADER --- */
+        #page1 { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #050505; z-index: 1000; display: flex; justify-content: center; align-items: center; transition: opacity 1s ease; }
+        .marquee-container { position: absolute; width: 100%; white-space: nowrap; overflow: hidden; opacity: 0.05; }
+        .marquee-text { display: inline-block; font-size: clamp(3rem, 6vw, 6rem); font-weight: 900; color: #E5C594; animation: marquee 20s linear infinite; }
+        @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .loading-box { text-align: center; z-index: 10; }
+        #percent { font-size: 1.1rem; letter-spacing: 5px; color: #E5C594; text-shadow: 0 0 15px rgba(229, 197, 148, 0.5); margin-bottom: 20px; }
+        .bar-bg { width: 250px; height: 2px; background: rgba(229, 197, 148, 0.1); margin: 0 auto; }
+        #bar { width: 0%; height: 100%; background: #E5C594; box-shadow: 0 0 10px #E5C594; }
+
+        /* --- 4. COMMON PAGE STYLES & ANIMATIONS --- */
+        .page-section { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 1.2s ease-in-out; perspective: 1500px; }
+        .canvas-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        .scroll-indicator { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); color: #E5C594; font-size: 0.7rem; letter-spacing: 3px; opacity: 0.6; animation: bounce 2s infinite; z-index: 10; pointer-events: none; text-transform: uppercase; }
+        @keyframes bounce { 0%, 100% {transform: translateY(0) translateX(-50%);} 50% {transform: translateY(-10px) translateX(-50%);} }
+        .content-wrapper { width: 100%; max-width: 1500px; display: flex; align-items: center; justify-content: space-between; padding: 0 6%; z-index: 10; pointer-events: none; }
+        
+        .interactive-text { pointer-events: auto; }
+        .hover-scale-content { display: inline-block; pointer-events: auto; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), text-shadow 0.4s ease; }
+        .sys-label { color: #E5C594; font-size: 0.85rem; letter-spacing: 3px; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; }
+        .highlight { color: #E5C594; font-weight: bold; }
+        .cyber-frame { position: absolute; width: 15px; height: 15px; border-color: rgba(229, 197, 148, 0.5); border-style: solid; pointer-events: none;}
+        .frame-tl { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+        .frame-br { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+        .reveal-up { opacity: 0; transform: translateY(40px); }
+        @keyframes fadeUpAnim { to { opacity: 1; transform: translateY(0); } }
+
+        /* --- PAGE 2 --- */
+        #page2 .left-box { width: 40%; text-align: left; }
+        #page2 .left-box .hover-scale-content { transform-origin: left center; } 
+        #page2 .left-box .hover-scale-content:hover { transform: scale(1.12); text-shadow: 0 0 30px rgba(229, 197, 148, 0.8); }
+        #page2 .right-box { width: 40%; text-align: right; }
+        #page2 .right-box .hover-scale-content { transform-origin: right center; } 
+        #page2 .right-box .hover-scale-content:hover { transform: scale(1.12); text-shadow: 0 0 30px rgba(255, 255, 255, 0.8); }
+        .hello-text { color: #E5C594; font-size: clamp(1.4rem, 2.5vw, 2.2rem); font-weight: 700; margin-bottom: 5px; letter-spacing: 2px;}
+        .name-text { color: #E5C594; font-size: clamp(2rem, 3.5vw, 3.8rem); font-weight: 900; letter-spacing: 3px;}
+        .prof-text { color: #ffffff; font-size: clamp(1.8rem, 3.2vw, 3.2rem); font-weight: 900; line-height: 1.2; letter-spacing: 2px;}
+
+        /* --- PAGE 3 --- */
+        #page3 .content-wrapper { justify-content: center; text-align: center; } 
+        .center-about-box { width: 70%; max-width: 800px; text-align: center; }
+        .center-about-box .hover-scale-content { transform-origin: center center; }
+        .center-about-box .hover-scale-content:hover { transform: scale(1.08); text-shadow: 0 0 25px rgba(229, 197, 148, 0.5); }
+        .main-headline-p3 { font-size: clamp(1.8rem, 3.2vw, 3.2rem); font-weight: 900; margin-bottom: 20px; color: #ffffff; letter-spacing: 2px;}
+        .about-desc { color: #cccccc; font-size: 0.95rem; line-height: 1.8; text-align: justify; margin-top: 15px;}
+
+        /* --- PAGE 4 --- */
+        #page4 { background: radial-gradient(circle at center, rgba(229, 197, 148, 0.08) 0%, rgba(5, 5, 5, 1) 60%); }
+        #page4 .content-wrapper { justify-content: space-between; align-items: center; gap: 40px; }
+        .whatido-title-wrapper { width: 25%; text-align: left;}
+        .large-title-what { font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 900; line-height: 1; color: #dcdcdc; text-shadow: -2px 2px 0px rgba(0,0,0,0.8); text-transform: uppercase; margin-bottom: -5px; }
+        .large-gold-title-ido { font-size: clamp(4rem, 7vw, 6.5rem); font-weight: 900; line-height: 1; color: #E5C594; text-shadow: -3px 3px 0px rgba(229, 197, 148, 0.2), -6px 6px 0px rgba(0,0,0,0.8); text-transform: uppercase; }
+        #skills-center-box { width: 40%; padding: 40px 30px; background: rgba(15, 15, 15, 0.5); backdrop-filter: blur(15px); border-radius: 12px; border: 1px solid rgba(229, 197, 148, 0.15); box-shadow: 0 0 40px rgba(0,0,0,0.9), inset 0 0 20px rgba(229, 197, 148, 0.05); position: relative; pointer-events: auto; text-align: center; }
+        .skills-heading { color: #E5C594; font-size: 1rem; letter-spacing: 4px; margin-bottom: 30px; font-weight: bold; text-transform: uppercase; }
+        .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .skill-btn { border: 1px solid rgba(229, 197, 148, 0.4); padding: 12px; border-radius: 30px; color: #E5C594; font-size: 0.85rem; letter-spacing: 1.5px; background: rgba(229, 197, 148, 0.03); font-weight: 600; transition: all 0.3s ease; text-transform: uppercase; cursor: none;}
+        .skill-btn:hover { background: rgba(229, 197, 148, 0.15); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(229, 197, 148, 0.2); color: #ffffff; }
+        .services-wrapper { width: 30%; display: flex; flex-direction: column; gap: 30px; justify-content: center; }
+        .service-card { width: 100%; padding: 20px; position: relative; pointer-events: auto; border: none; background: transparent; transition: transform 0.3s ease; }
+        .service-card:hover { transform: translateX(-10px); }
+        .corner-bracket { position: absolute; width: 15px; height: 15px; border-color: #E5C594; border-style: solid;}
+        .cb-tl { top: 0; left: 0; border-width: 2px 0 0 2px;}
+        .cb-br { bottom: 0; right: 0; border-width: 0 2px 2px 0;}
+        .card-title { font-size: 1.2rem; font-weight: 800; color: #E5C594; margin-bottom: 12px; letter-spacing: 2px;}
+        .card-desc { font-size: 0.85rem; line-height: 1.6; color: #aaaaaa; margin-bottom: 15px; }
+
+        /* --- PAGE 5 --- */
+        #page5 .content-wrapper { align-items: stretch; height: 60vh; gap: 50px; justify-content: center;}
+        .exp-list-container { width: 30%; display: flex; flex-direction: column; justify-content: center; pointer-events: auto;}
+        .exp-main-title { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 900; color: #ffffff; margin-bottom: 30px; letter-spacing: 2px; text-transform: uppercase;}
+        .exp-list { list-style: none; display: flex; flex-direction: column; gap: 20px; position: relative; }
+        .exp-list::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; background: rgba(229, 197, 148, 0.2); }
+        .exp-item { font-size: 1.1rem; color: #aaaaaa; padding-left: 20px; cursor: none; position: relative; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
+        .exp-item::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 10px; height: 10px; background: #050505; border: 2px solid rgba(229, 197, 148, 0.5); border-radius: 50%; transition: all 0.3s ease; }
+        .exp-item.active, .exp-item:hover { color: #E5C594; transform: translateX(10px); }
+        .exp-item.active::before, .exp-item:hover::before { background: #E5C594; box-shadow: 0 0 10px #E5C594; border-color: #E5C594;}
+        .exp-details-container { width: 50%; padding: 40px; background: rgba(10, 10, 10, 0.6); backdrop-filter: blur(15px); border: 1px solid rgba(229, 197, 148, 0.2); border-radius: 8px; position: relative; box-shadow: 0 0 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(229, 197, 148, 0.05); pointer-events: auto; display: flex; flex-direction: column; justify-content: center; }
+        .detail-role { color: #ffffff; font-size: 1.6rem; font-weight: 900; margin-bottom: 10px; letter-spacing: 1px;}
+        .detail-company { color: #E5C594; font-size: 1rem; letter-spacing: 2px; margin-bottom: 20px; font-weight: bold;}
+        .detail-desc { color: #bbbbbb; font-size: 0.9rem; line-height: 1.8; margin-bottom: 25px;}
+
+        /* --- PAGE 6 --- */
+        #page6 .content-wrapper { align-items: flex-start; height: 75vh; gap: 40px; margin-top: 10vh;}
+        .gallery-nav-container { width: 25%; display: flex; flex-direction: column; pointer-events: auto; }
+        .gallery-title { font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 900; color: #E5C594; margin-bottom: 30px; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(229, 197, 148, 0.3);}
+        .cat-list { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+        .cat-item { color: #aaaaaa; cursor: none; transition: all 0.3s ease; }
+        .cat-btn { display: inline-block; font-size: 1.1rem; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; padding: 5px 0; border-bottom: 1px solid transparent; transition: all 0.3s ease; }
+        .cat-btn.active, .cat-btn:hover { color: #E5C594; border-bottom: 1px solid #E5C594; transform: translateX(5px); }
+        .gallery-grid-container { width: 75%; height: 100%; overflow-y: auto; padding-right: 15px; pointer-events: auto; }
+        .gallery-grid-container::-webkit-scrollbar { width: 6px; }
+        .gallery-grid-container::-webkit-scrollbar-thumb { background: rgba(229, 197, 148, 0.3); border-radius: 10px; }
+        .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; padding-bottom: 50px; }
+        .grid-node { position: relative; border-radius: 4px; overflow: hidden; background: #111; border: 1px solid rgba(229, 197, 148, 0.1); aspect-ratio: 4/3; transition: all 0.4s ease; cursor: none; }
+        .grid-node img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(120%) brightness(0.6); transition: all 0.5s ease; }
+        .node-overlay { position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%); transform: translateY(20px); opacity: 0; transition: all 0.4s ease; }
+        .node-title { color: #ffffff; font-size: 1.1rem; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .node-cat { color: #E5C594; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; }
+        .grid-node:hover { transform: scale(1.03); border-color: rgba(229, 197, 148, 0.6); box-shadow: 0 10px 30px rgba(0,0,0,0.8); z-index: 2;}
+        .grid-node:hover img { filter: grayscale(0%) contrast(100%) brightness(1); transform: scale(1.05); }
+        .grid-node:hover .node-overlay { transform: translateY(0); opacity: 1; }
+        .hide-node { display: none !important; }
+
+        /* --- PAGE 7 (NO ENQUIRY FORM, CENTERED CONTACT) --- */
+        #page7 .content-wrapper { justify-content: center; align-items: center; }
+        .contact-center-box { width: 60%; max-width: 800px; padding: 60px 40px; background: rgba(10, 10, 10, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(229, 197, 148, 0.2); border-radius: 12px; position: relative; pointer-events: auto; box-shadow: 0 0 40px rgba(0,0,0,0.8); text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .contact-sub { color: #aaaaaa; font-size: 1.1rem; margin-top: 20px; margin-bottom: 40px; line-height: 1.6; letter-spacing: 1px;}
+        .contact-info { display: inline-flex; flex-direction: column; gap: 20px; align-items: flex-start; text-align: left; }
+        .info-row { display: flex; align-items: center; gap: 15px; }
+        .info-icon { color: #E5C594; font-size: 1.2rem; font-weight: bold; width: 30px; text-align: center;}
+        .info-text { color: #dcdcdc; font-size: 0.95rem; letter-spacing: 1.5px; text-transform: uppercase;}
+
+    </style>
+</head>
+<body>
+
+    <canvas id="touch-trail"></canvas>
+    <div class="gold-dot-cursor" id="cursor"></div>
+
+    <div id="page1">
+        <div class="marquee-container">
+            <div class="marquee-text">BRAND IDENTITY • UI/UX DESIGN • WEB ARCHITECTURE • DIGITAL EXPERIENCES • </div>
+        </div>
+        <div class="loading-box">
+            <div id="percent">SYSTEM BOOTING 0%</div>
+            <div class="bar-bg"><div id="bar"></div></div>
+        </div>
+    </div>
+
+    <div id="page2" class="page-section">
+        <div id="sphere-canvas" class="canvas-bg"></div>
+        <div class="content-wrapper">
+            <div id="left-intro-box" class="left-box reveal-up">
+                <div class="hover-scale-content interactive-text">
+                    <p class="sys-label">STUDIO ONLINE //</p>
+                    <h2 class="hello-text">Hello I'm</h2>
+                    <h1 class="name-text">SHREYA SAHU</h1>
+                </div>
+            </div>
+            <div id="right-intro-box" class="right-box reveal-up">
+                <div class="hover-scale-content interactive-text">
+                    <p class="sys-label">EXPERTISE //</p>
+                    <h1 class="prof-text">DIGITAL ARCHITECT<br>& DESIGNER</h1>
+                </div>
+            </div>
+        </div>
+        <p class="scroll-indicator">Scroll Down ↓</p>
+    </div>
+
+    <div id="page3" class="page-section">
+        <div id="stars-canvas" class="canvas-bg"></div>
+        <div class="content-wrapper">
+            <div id="about-intro-box" class="center-about-box reveal-up">
+                <div class="hover-scale-content interactive-text">
+                    <p class="sys-label">THE VISION //</p>
+                    <h1 class="main-headline-p3">SHREYA SAHU</h1>
+                    <p class="about-desc">I am a <span class="highlight">Digital Architect and Designer</span> running an exclusive studio for brands that refuse to be average. My core expertise lies in fusing high-end luxury aesthetics with advanced web architecture.<br><br>From crafting unforgettable brand identities to developing seamless e-commerce and corporate platforms, I translate bold visions into high-converting digital realities.</p>
+                </div>
+            </div>
+        </div>
+        <p class="scroll-indicator">Scroll Up/Down ↕</p>
+    </div>
+
+    <div id="page4" class="page-section">
+        <div id="whatido-canvas" class="canvas-bg"></div>
+        <div class="content-wrapper">
+            <div class="whatido-title-wrapper interactive-text reveal-up">
+                <div class="hover-scale-content">
+                    <h1 class="large-title-what">WHAT</h1>
+                    <h1 class="large-gold-title-ido">I DO</h1>
+                </div>
+            </div>
+            <div id="skills-center-box" class="interactive-text reveal-up">
+                <div class="cyber-frame frame-tl"></div> <div class="cyber-frame frame-br"></div>
+                <h3 class="skills-heading">TECHNICAL STACK</h3>
+                <div class="skills-grid">
+                    <div class="skill-btn">UI / UX DESIGN</div>
+                    <div class="skill-btn">FRONTEND DEV</div>
+                    <div class="skill-btn">E-COMMERCE</div>
+                    <div class="skill-btn">GRAPHIC DESIGN</div>
+                    <div class="skill-btn">BRANDING</div>
+                    <div class="skill-btn">PORTALS</div>
+                </div>
+            </div>
+            <div class="services-wrapper interactive-text reveal-up">
+                <div class="service-card">
+                    <div class="corner-bracket cb-tl"></div> <div class="corner-bracket cb-br"></div>
+                    <h2 class="card-title">01. BRANDING & UI/UX</h2>
+                    <p class="card-desc">Luxury brand identity, high-end graphic design, and intuitive user interfaces that capture attention and drive conversions.</p>
+                </div>
+                <div class="service-card">
+                    <div class="corner-bracket cb-tl"></div> <div class="corner-bracket cb-br"></div>
+                    <h2 class="card-title">02. WEB ARCHITECTURE</h2>
+                    <p class="card-desc">Custom websites for schools, B2B distributors, and e-commerce. Built for speed, luxury, and conversions.</p>
+                </div>
+            </div>
+        </div>
+        <p class="scroll-indicator">Scroll Up/Down ↕</p>
+    </div>
+
+    <div id="page5" class="page-section">
+        <div id="exp-canvas" class="canvas-bg"></div>
+        <div class="content-wrapper">
+            <div class="exp-list-container interactive-text reveal-up">
+                <h1 class="exp-main-title">PORTFOLIO<br>HIGHLIGHTS</h1>
+                <ul class="exp-list">
+                    <li class="exp-item active" onmouseenter="updateExperience('luxury', this)">Luxury E-Commerce</li>
+                    <li class="exp-item" onmouseenter="updateExperience('b2b', this)">B2B & Corporate</li>
+                    <li class="exp-item" onmouseenter="updateExperience('branding', this)">Brand Identity</li>
+                </ul>
+            </div>
+            <div id="exp-details-box" class="exp-details-container interactive-text tilt-wrapper reveal-up">
+                <div class="cyber-frame frame-tl"></div> <div class="cyber-frame frame-br"></div>
+                <div id="exp-dynamic-content">
+                    <h2 class="detail-role">Premium Storefronts</h2>
+                    <h3 class="detail-company">D2C & FASHION BRANDS</h3>
+                    <p class="detail-desc">End-to-end development of custom e-commerce platforms. Featuring seamless payment gateways, dynamic cart systems, and high-fidelity 3D product showcases optimized for mobile conversions.</p>
+                </div>
+            </div>
+        </div>
+        <p class="scroll-indicator">Scroll Up/Down ↕</p>
+    </div>
+
+    <div id="page6" class="page-section">
+        <div id="gallery-canvas" class="canvas-bg"></div> 
+        <div class="content-wrapper">
+            <div class="gallery-nav-container interactive-text tilt-wrapper reveal-up" id="gallery-nav-box">
+                <h1 class="gallery-title">ARCHIVES</h1>
+                <ul class="cat-list">
+                    <li class="cat-item"><span class="cat-btn active" onclick="filterGallery('all', this)">[ ALL WORK ]</span></li>
+                    <li class="cat-item"><span class="cat-btn" onclick="filterGallery('branding', this)">BRANDING //</span></li>
+                    <li class="cat-item"><span class="cat-btn" onclick="filterGallery('uiux', this)">UI / UX DESIGN //</span></li>
+                    <li class="cat-item"><span class="cat-btn" onclick="filterGallery('web', this)">WEB ARCHITECTURE //</span></li>
+                </ul>
+            </div>
+            <div class="gallery-grid-container interactive-text reveal-up">
+                <div class="portfolio-grid" id="portfolioGrid">
+                    <div class="grid-node" data-category="branding"><img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=600&q=80" alt="Branding"><div class="node-overlay"><h3 class="node-title">Luxury Label</h3><span class="node-cat">Branding</span></div></div>
+                    <div class="grid-node" data-category="web"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80" alt="Web Architecture"><div class="node-overlay"><h3 class="node-title">Corporate Portal</h3><span class="node-cat">Web Architecture</span></div></div>
+                    <div class="grid-node" data-category="uiux"><img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=600&q=80" alt="UI/UX Design"><div class="node-overlay"><h3 class="node-title">App Interface</h3><span class="node-cat">UI/UX Design</span></div></div>
+                    <div class="grid-node" data-category="web"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=600&q=80" alt="E-Commerce"><div class="node-overlay"><h3 class="node-title">E-Commerce App</h3><span class="node-cat">Web Architecture</span></div></div>
+                </div>
+            </div>
+        </div>
+        <p class="scroll-indicator">Scroll Up/Down ↕</p>
+    </div>
+
+    <div id="page7" class="page-section">
+        <div id="contact-canvas" class="canvas-bg"></div> 
+        <div class="content-wrapper">
+            <div class="contact-center-box interactive-text tilt-wrapper reveal-up" id="contact-left-box">
+                <div class="cyber-frame frame-tl"></div> <div class="cyber-frame frame-br"></div>
+                <div class="hover-scale-content">
+                    <h1 class="large-title-what" style="font-size: clamp(2.5rem, 4vw, 3.5rem);">INITIATE</h1>
+                    <h1 class="large-gold-title-ido" style="font-size: clamp(3.5rem, 6vw, 5.5rem);">CONNECTION</h1>
+                </div>
+                <p class="contact-sub">Ready to architect your next digital empire?<br>Drop a direct signal into the network.</p>
+                <div class="contact-info">
+                    <div class="info-row"><span class="info-icon">@</span><span class="info-text">hello@shreyasahu.com</span></div>
+                    <div class="info-row"><span class="info-icon">/</span><span class="info-text">linkedin.com/in/shreyasahu</span></div>
+                    <div class="info-row"><span class="info-icon">></span><span class="info-text">Kanpur, UP (Global)</span></div>
+                </div>
+            </div>
+        </div>
+        <p class="scroll-indicator">Scroll Up ↑</p> 
+    </div>
+
+    <script>
+        // --- 1. GLOBAL VARIABLES & NAVIGATION ---
+        let currentPage = 2; const totalPages = 7; let isTransitioning = false;
+        const cursor = document.getElementById('cursor'); let mouse = new THREE.Vector2(-100, -100);
+
+        // --- TILT LOGIC SETUP ---
+        const leftIntroBox = document.getElementById('left-intro-box');
+        const rightIntroBox = document.getElementById('right-intro-box');
+        const aboutIntroBox = document.getElementById('about-intro-box');
+        const skillsBox = document.getElementById('skills-center-box'); 
+        const expBox = document.getElementById('exp-details-box'); 
+        const galleryNavBox = document.getElementById('gallery-nav-box'); 
+        const contactLeftBox = document.getElementById('contact-left-box');
+
+        // --- MOBILE TOUCH TRAIL ---
+        const canvas = document.getElementById('touch-trail'); const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let points = [];
+        window.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            points.push({ x: touch.clientX, y: touch.clientY, age: 0 });
+        });
+        function drawTrail() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < points.length; i++) {
+                const p = points[i]; p.age += 1;
+                if (p.age > 20) { points.splice(i, 1); i--; continue; }
+                ctx.beginPath(); ctx.arc(p.x, p.y, 10 - (p.age/2), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(229, 197, 148, ${1 - p.age/20})`; ctx.fill();
+            }
+            requestAnimationFrame(drawTrail);
+        }
+        drawTrail();
+
+        // --- MAGNETIC CURSOR & TILT ---
+        document.addEventListener('mousemove', (e) => {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1; mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
+
+            const dx = e.clientX - window.innerWidth / 2; const dy = e.clientY - window.innerHeight / 2;
+            let tiltX = -dy / 80; let tiltY = dx / 80; let tiltZ = dx / 200; 
+
+            if (currentPage === 2) {
+                if(leftIntroBox) leftIntroBox.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg) translateZ(${tiltZ}px)`;
+                if(rightIntroBox) rightIntroBox.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg) translateZ(${tiltZ}px)`;
+            } else if (currentPage === 3) {
+                if(aboutIntroBox) aboutIntroBox.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg) translateZ(${tiltZ}px)`;
+            } else if (currentPage === 4) {
+                if(skillsBox) skillsBox.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg) translateZ(${tiltZ}px)`;
+            } else if (currentPage === 5) {
+                if(expBox) expBox.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg) translateZ(${tiltZ}px)`;
+            } else if (currentPage === 6) {
+                if(galleryNavBox) galleryNavBox.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg) translateZ(${tiltZ}px)`;
+            } else if (currentPage === 7) {
+                if(contactLeftBox) contactLeftBox.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg) translateZ(${tiltZ}px)`;
+            }
+        });
+
+        document.querySelectorAll('.skill-btn, .cat-btn').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect(); const x = e.clientX - rect.left - rect.width/2; const y = e.clientY - rect.top - rect.height/2;
+                btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+            });
+            btn.addEventListener('mouseleave', () => { btn.style.transform = 'translate(0px, 0px)'; });
+        });
+        document.querySelectorAll('.interactive-text, .exp-item, .skill-btn, .cat-btn, .grid-node').forEach(el => {
+            el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%, -50%) scale(2.5)'; cursor.style.background = '#ffffff'; });
+            el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%, -50%) scale(1)'; cursor.style.background = '#E5C594'; });
+        });
+
+        // --- SCROLL ANIMATION FUNCTION ---
+        function triggerReveals(pageId) {
+            const reveals = document.querySelectorAll(`#${pageId} .reveal-up`);
+            reveals.forEach((el, index) => {
+                el.style.animation = 'none'; el.offsetHeight; 
+                el.style.animation = `fadeUpAnim 0.8s ease forwards ${index * 0.2}s`;
+            });
+        }
+
+        window.addEventListener('wheel', (e) => {
+            if (isTransitioning) return; 
+            if (currentPage === 6 && e.target.closest('.gallery-grid-container')) {
+                const grid = document.querySelector('.gallery-grid-container');
+                if (grid.scrollTop === 0 && e.deltaY < -50) switchPage(6, 5); return; 
+            }
+            if (e.deltaY > 50 && currentPage < totalPages) switchPage(currentPage, currentPage + 1);
+            else if (e.deltaY < -50 && currentPage > 2) switchPage(currentPage, currentPage - 1);
+        });
+
+        function switchPage(from, to) {
+            isTransitioning = true;
+            let pageFrom = document.getElementById(`page${from}`); let pageTo = document.getElementById(`page${to}`);
+            pageFrom.style.opacity = "0";
+
+            if (from === 2) { leftIntroBox.style.transform = ''; rightIntroBox.style.transform = ''; }
+            if (from === 3) { if(aboutIntroBox) aboutIntroBox.style.transform = ''; }
+            if (from === 4) { if(skillsBox) skillsBox.style.transform = ''; } 
+            if (from === 5) { if(expBox) expBox.style.transform = ''; } 
+            if (from === 6) { if(galleryNavBox) galleryNavBox.style.transform = ''; } 
+            if (from === 7) { if(contactLeftBox) contactLeftBox.style.transform = ''; }
+
+            setTimeout(() => {
+                pageFrom.style.display = "none"; pageTo.style.display = "flex";
+                setTimeout(() => { pageTo.style.opacity = "1"; currentPage = to; triggerReveals(`page${to}`); isTransitioning = false; }, 50);
+            }, 1000);
+        }
+
+        // --- PAGE 5 & 6 LOGIC ---
+        const expData = { 
+            'luxury': { role: 'Premium Storefronts', company: 'D2C & FASHION BRANDS', desc: 'End-to-end development of custom e-commerce platforms. Featuring seamless payment gateways, dynamic cart systems, and high-fidelity 3D product showcases optimized for mobile conversions.' }, 
+            'b2b': { role: 'Corporate Portals', company: 'B2B & DISTRIBUTORS', desc: 'Architecting robust web applications for B2B clients. Incorporating secure login portals, bulk ordering systems, and automated PDF catalog generation for streamlined business operations.' }, 
+            'branding': { role: 'Luxury Aesthetics', company: 'BRAND IDENTITY', desc: 'Crafting unforgettable brand visual languages. From minimalist typography and bespoke logo design to premium packaging concepts that elevate brand perception in the market.' } 
+        };
+        function updateExperience(id, element) { 
+            document.querySelectorAll('.exp-item').forEach(el => el.classList.remove('active')); element.classList.add('active'); 
+            const data = expData[id]; const contentBox = document.getElementById('exp-dynamic-content'); 
+            contentBox.style.opacity = 0; 
+            setTimeout(() => { contentBox.innerHTML = `<h2 class="detail-role">${data.role}</h2><h3 class="detail-company">${data.company}</h3><p class="detail-desc">${data.desc}</p>`; contentBox.style.opacity = 1; contentBox.style.transition = 'opacity 0.3s ease'; }, 200); 
+        }
+        function filterGallery(category, element) { 
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active')); element.classList.add('active'); 
+            document.querySelectorAll('.grid-node').forEach(item => { 
+                if (category === 'all' || item.getAttribute('data-category').includes(category)) { 
+                    item.classList.remove('hide-node'); item.style.opacity = 0; setTimeout(() => item.style.opacity = 1, 50); 
+                } else item.classList.add('hide-node'); 
+            }); 
+        }
+
+        // --- LOADER ---
+        let count = 0; const percentTxt = document.getElementById('percent'); const bar = document.getElementById('bar');
+        const page1 = document.getElementById('page1'); const page2 = document.getElementById('page2');
+        const loading = setInterval(() => { count += 2; if(count <= 100) { percentTxt.innerText = `SYSTEM BOOTING ${count}%`; bar.style.width = `${count}%`; } 
+        if(count >= 100) { clearInterval(loading); percentTxt.innerText = "WELCOME TO THE STUDIO"; percentTxt.style.color = "#ffffff"; 
+        setTimeout(() => { page1.style.opacity = "0"; setTimeout(() => { page1.style.display = "none"; page2.style.display = "flex"; 
+        setTimeout(() => { page2.style.opacity = "1"; triggerReveals('page2'); initSphere(); initStars(); initPage4ThreeJS(); initPage5ThreeJS(); initPage6ThreeJS(); initPage7ThreeJS(); }, 50); }, 1000); }, 1500); } }, 40);
+
+        // --- THREE.JS BACKGROUNDS ---
+        let scene2, camera2, renderer2, particles2, pos2, orig2;
+        function initSphere() { scene2 = new THREE.Scene(); camera2 = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000); camera2.position.z = 4; renderer2 = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer2.setSize(window.innerWidth, window.innerHeight); document.getElementById('sphere-canvas').appendChild(renderer2.domElement); const count = 6000; const geometry = new THREE.BufferGeometry(); pos2 = new Float32Array(count * 3); orig2 = new Float32Array(count * 3); for (let i = 0; i < count; i++) { const phi = Math.acos(-1 + (2 * i) / count); const theta = Math.sqrt(count * Math.PI) * phi; const r = 2.2; const x = r * Math.cos(theta) * Math.sin(phi); const y = r * Math.sin(theta) * Math.sin(phi); const z = r * Math.cos(phi); pos2[i*3]=x; pos2[i*3+1]=y; pos2[i*3+2]=z; orig2[i*3]=x; orig2[i*3+1]=y; orig2[i*3+2]=z; } geometry.setAttribute('position', new THREE.BufferAttribute(pos2, 3)); particles2 = new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xE5C594, size: 0.012, transparent: true, opacity: 0.8 })); scene2.add(particles2); animateSphere(); }
+        function animateSphere() { requestAnimationFrame(animateSphere); if (currentPage !== 2) return; particles2.rotation.y += 0.002; particles2.rotation.x += 0.001; const posAttr = particles2.geometry.attributes.position; for (let i = 0; i < posAttr.count; i++) { posAttr.array[i*3] += (orig2[i*3] - posAttr.array[i*3]) * 0.05; posAttr.array[i*3+1] += (orig2[i*3+1] - posAttr.array[i*3+1]) * 0.05; posAttr.array[i*3+2] += (orig2[i*3+2] - posAttr.array[i*3+2]) * 0.05; const vector = new THREE.Vector3(mouse.x, mouse.y, 0.5); vector.unproject(camera2); const dir = vector.sub(camera2.position).normalize(); const m3D = camera2.position.clone().add(dir.multiplyScalar(-camera2.position.z / dir.z)); const dx = posAttr.array[i*3] - m3D.x; const dy = posAttr.array[i*3+1] - m3D.y; if (Math.sqrt(dx*dx + dy*dy) < 1.2) { posAttr.array[i*3] += dx * 0.15; posAttr.array[i*3+1] += dy * 0.15; } } posAttr.needsUpdate = true; renderer2.render(scene2, camera2); }
+
+        let scene3, camera3, renderer3, particles3, pos3, orig3;
+        function initStars() { scene3 = new THREE.Scene(); camera3 = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000); camera3.position.z = 5; renderer3 = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer3.setSize(window.innerWidth, window.innerHeight); document.getElementById('stars-canvas').appendChild(renderer3.domElement); const count = 5000; const geometry = new THREE.BufferGeometry(); pos3 = new Float32Array(count * 3); orig3 = new Float32Array(count * 3); for (let i = 0; i < count; i++) { pos3[i*3]=(Math.random()-0.5)*20; pos3[i*3+1]=(Math.random()-0.5)*20; pos3[i*3+2]=(Math.random()-0.5)*15; orig3[i*3]=pos3[i*3]; orig3[i*3+1]=pos3[i*3+1]; orig3[i*3+2]=pos3[i*3+2]; } geometry.setAttribute('position', new THREE.BufferAttribute(pos3, 3)); particles3 = new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xE5C594, size: 0.025, transparent: true, opacity: 0.9 })); scene3.add(particles3); animateStars(); }
+        function animateStars() { requestAnimationFrame(animateStars); if (currentPage !== 3) return; particles3.rotation.y += 0.0005; particles3.rotation.x += 0.0002; renderer3.render(scene3, camera3); }
+
+        let scene4, camera4, renderer4; function initPage4ThreeJS() { scene4 = new THREE.Scene(); camera4 = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000); camera4.position.z = 10; renderer4 = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer4.setSize(window.innerWidth, window.innerHeight); document.getElementById('whatido-canvas').appendChild(renderer4.domElement); const gridHelper = new THREE.GridHelper( 60, 40, 0xE5C594, 0xE5C594 ); gridHelper.material.opacity = 0.05; gridHelper.material.transparent = true; gridHelper.position.y = -5; gridHelper.position.z = -10; scene4.add( gridHelper ); animatePage4ThreeJS(); } function animatePage4ThreeJS() { requestAnimationFrame(animatePage4ThreeJS); if (currentPage !== 4) return; scene4.children[0].rotation.y += 0.001; renderer4.render(scene4, camera4); }
+
+        let scene5, camera5, renderer5; function initPage5ThreeJS() { scene5 = new THREE.Scene(); camera5 = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000); camera5.position.z = 8; renderer5 = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer5.setSize(window.innerWidth, window.innerHeight); document.getElementById('exp-canvas').appendChild(renderer5.domElement); const material = new THREE.LineBasicMaterial({ color: 0xE5C594, transparent: true, opacity: 0.1 }); for (let i = 0; i < 30; i++) { const points = []; points.push(new THREE.Vector3(-10, (Math.random()-0.5)*20, (Math.random()-0.5)*5)); points.push(new THREE.Vector3(10, (Math.random()-0.5)*20, (Math.random()-0.5)*5)); const geometry = new THREE.BufferGeometry().setFromPoints(points); scene5.add(new THREE.Line(geometry, material)); } animatePage5ThreeJS(); } function animatePage5ThreeJS() { requestAnimationFrame(animatePage5ThreeJS); if (currentPage !== 5) return; scene5.children.forEach(line => { line.position.y -= 0.01; if (line.position.y < -10) line.position.y = 10; }); renderer5.render(scene5, camera5); }
+
+        let scene6, camera6, renderer6, particles6; function initPage6ThreeJS() { scene6 = new THREE.Scene(); camera6 = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000); camera6.position.z = 15; renderer6 = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer6.setSize(window.innerWidth, window.innerHeight); document.getElementById('gallery-canvas').appendChild(renderer6.domElement); const geometry = new THREE.BufferGeometry(); const count = 300; const positions = new Float32Array(count * 3); for(let i=0; i<count*3; i++) { positions[i] = (Math.random() - 0.5) * 40; } geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3)); const material = new THREE.PointsMaterial({ color: 0xE5C594, size: 0.05, transparent: true, opacity: 0.5 }); particles6 = new THREE.Points(geometry, material); scene6.add(particles6); animatePage6ThreeJS(); } function animatePage6ThreeJS() { requestAnimationFrame(animatePage6ThreeJS); if (currentPage !== 6) return; particles6.rotation.y += 0.0005; particles6.rotation.x += 0.0002; renderer6.render(scene6, camera6); }
+
+        let scene7, camera7, renderer7, globeParticles; function initPage7ThreeJS() { scene7 = new THREE.Scene(); camera7 = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000); camera7.position.z = 6; renderer7 = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer7.setSize(window.innerWidth, window.innerHeight); document.getElementById('contact-canvas').appendChild(renderer7.domElement); const geometry = new THREE.SphereGeometry(3.5, 40, 40); const material = new THREE.PointsMaterial({ color: 0xE5C594, size: 0.02, transparent: true, opacity: 0.2 }); globeParticles = new THREE.Points(geometry, material); globeParticles.rotation.x = Math.PI / 6; scene7.add(globeParticles); animatePage7ThreeJS(); } function animatePage7ThreeJS() { requestAnimationFrame(animatePage7ThreeJS); if (currentPage !== 7) return; globeParticles.rotation.y -= 0.001; renderer7.render(scene7, camera7); }
+
+        window.addEventListener('resize', () => { [ {cam: camera2, ren: renderer2}, {cam: camera3, ren: renderer3}, {cam: camera4, ren: renderer4}, {cam: camera5, ren: renderer5}, {cam: camera6, ren: renderer6}, {cam: camera7, ren: renderer7} ].forEach(set => { if(set.cam && set.ren) { set.cam.aspect = window.innerWidth / window.innerHeight; set.cam.updateProjectionMatrix(); set.ren.setSize(window.innerWidth, window.innerHeight); } }); canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    </script>
+</body>
+</html>
